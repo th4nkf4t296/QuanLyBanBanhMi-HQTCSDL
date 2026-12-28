@@ -1,0 +1,62 @@
+<UserControl x:Class="QLBANBANHMI.Views.UCBanHang"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:vm="clr-namespace:QLBANBANHMI.ViewModel"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.DataContext>
+        <vm:BanHangViewModel/>
+    </UserControl.DataContext>
+    <Grid Background="#F4F6F6">
+        <Border Background="White" CornerRadius="10" Margin="30">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.1"/>
+            </Border.Effect>
+            <StackPanel Margin="30">
+                <TextBlock Text="🛒 XỬ LÝ ĐƠN HÀNG BÁN" FontSize="22" FontWeight="Bold" Foreground="#2980B9" Margin="0,0,0,20"/>
+
+                <TextBlock Text="Mã Hóa Đơn:" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <Grid Margin="0,0,0,15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding MaHD, UpdateSourceTrigger=PropertyChanged}" Padding="8" FontSize="14"/>
+                    <Button Grid.Column="1" Content="Tự Động" Command="{Binding AutoGenerateHDCommand}" Margin="10,0,0,0" Padding="10,0" Background="#3498DB" Foreground="White" FontWeight="Bold" Cursor="Hand"/>
+                </Grid>
+
+                <TextBlock Text="Mã Bánh Mì (Chọn từ danh sách):" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <ComboBox ItemsSource="{Binding DanhSachBanhMi}" SelectedValuePath="MaBanh" SelectedValue="{Binding MaBanh, UpdateSourceTrigger=PropertyChanged}" Padding="8" Margin="0,0,0,15" FontSize="14">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock>
+                                <Run Text="{Binding MaBanh}" FontWeight="Bold"/>
+                                <Run Text=" - "/>
+                                <Run Text="{Binding TenBanh}"/>
+                            </TextBlock>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock Text="Số Lượng:" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <TextBox Text="{Binding SoLuong, UpdateSourceTrigger=PropertyChanged}" Padding="8" Margin="0,0,0,25" FontSize="14"/>
+
+                <Button Content="THÊM VÀO ĐƠN HÀNG (Gọi SP &amp; Trans)" Command="{Binding BanHangCommand}" 
+                        Background="#27AE60" Foreground="White" FontSize="15" FontWeight="Bold" Padding="12" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="5">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusColor}" 
+                           TextWrapping="Wrap" Margin="0,20,0,0" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,41 @@
+<Window x:Class="QLBANBANHMI.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:QLBANBANHMI.ViewModel"
+        Title="Đăng Nhập" Height="600" Width="400" WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:LoginViewModel />
+    </Window.DataContext>
+
+    <Border Background="White" CornerRadius="15" BorderBrush="#DDDDDD" BorderThickness="1" Margin="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="15" Direction="-90" RenderingBias="Quality" ShadowDepth="2" Opacity="0.2"/>
+        </Border.Effect>
+        <StackPanel Margin="30">
+            <TextBlock Text="🍞" FontSize="50" HorizontalAlignment="Center" Margin="0,10"/>
+            <TextBlock Text="TIỆM BÁNH MÌ" FontSize="24" FontWeight="Bold" Foreground="#D35400" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+
+            <TextBlock Text="Tài khoản SQL:" Foreground="Gray" Margin="0,0,0,5" FontWeight="SemiBold"/>
+            <TextBox Text="{Binding Username}" FontSize="14" Padding="8" Background="#F8F9FA" BorderBrush="#CED4DA" BorderThickness="1" Margin="0,0,0,15"/>
+
+            <TextBlock Text="Mật khẩu:" Foreground="Gray" Margin="0,0,0,5" FontWeight="SemiBold"/>
+            <PasswordBox x:Name="txtPassword" FontSize="14" Padding="8" Background="#F8F9FA" BorderBrush="#CED4DA" BorderThickness="1" Margin="0,0,0,20"/>
+
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="Red" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+            <Button Content="ĐĂNG NHẬP" Command="{Binding LoginCommand}" CommandParameter="{Binding ElementName=txtPassword}"
+                    Background="#E67E22" Foreground="White" FontSize="16" FontWeight="Bold" Padding="10" Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <Button Content="Thoát hệ thống" Foreground="Gray" Background="Transparent" BorderThickness="0" Margin="0,15,0,0" Cursor="Hand" Click="BtnExit_Click"/>
+        </StackPanel>
+    </Border>
+</Window>
