@@ -1,19 +1,9 @@
-# Hệ Thống Quản Lý Bán Bánh Mì (SQL Server RBAC + WPF MVVM)
+# Hệ Thống Quản Lý Bán Bánh Mì (SQL Server RBAC + C# WPF MVVM)
 
-Đồ án học phần **Hệ Quản Trị Cơ Sở Dữ Liệu** — Khoa Công nghệ Thông tin, Trường Đại học Công Thương TP.HCM (HUIT).
+Đồ án học phần **Hệ Quản Trị Cơ Sở Dữ Liệu (Nhóm 14)** — HUIT.
 
-## Thành viên thực hiện (Nhóm 14)
-- **Dương Thành Phát** (2001240353)
-- **Cao Tấn Phát** (2001240352)
-- **Lê Tấn Phát** (2001240356)
-
-## Điểm nổi bật
-- Thiết kế CSDL chuẩn hóa trong `QLBANBANHMI.sql` với đầy đủ khóa chính, khóa ngoại và ràng buộc `CHECK`/`UNIQUE`.
-- Xử lý nghiệp vụ tại tầng CSDL: **Stored Procedures, Triggers, Functions, Views**.
-- Bảo mật & phân quyền 3 tầng theo vai trò (**RBAC** trong SQL Server): Quản lý, `Role_BanHang`, `Role_ThuKho`.
-- Ứng dụng Desktop **C# WPF theo mô hình MVVM**: bán hàng, nhập kho, quản lý khách hàng, thống kê doanh thu.
-
-## Công nghệ sử dụng
-- SQL Server (T-SQL, RBAC, Triggers, Stored Procedures), C#, WPF MVVM
-
-> Lưu ý: Các tài khoản `Login_QuanLy`, `Login_NhanVien`, `Login_ThuKho` trong file SQL chỉ là dữ liệu demo phục vụ học phần.
+## Nâng cấp v2 (Chuẩn kỹ sư & Ràng buộc chặt)
+- Kiểm tra giới hạn cột SQL (`CHAR(10)`, `NVARCHAR(100/255)`), trùng khóa chính, giá bán/nhập > 0 và **Regex SĐT Việt Nam (`^0\d{9,10}$`)**.
+- Kiểm tra tồn kho thực tế trước khi gọi `Sp_ThemChiTietHoaDonAnToan`, cảnh báo khi tồn kho sau bán `<= 5`, bán số lượng lớn `> 50`, nhập kho `>= 10M₫` hoặc biến động giá `> 50%`.
+- Bọc toàn bộ `SqlCommand`/`SqlDataReader` bằng `using`, bỏ `catch {}` im lặng.
+- Giao diện sidebar mới: Obsidian Espresso (`#141923`) + Bakery Amber (`#F59E0B`) + Emerald/Rose.

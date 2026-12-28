@@ -3,56 +3,32 @@ using QLBANBANHMI.Models;
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Text.RegularExpressions;
 using System.Windows.Input;
 
 namespace QLBANBANHMI.ViewModel
 {
     public class KhachHangViewModel : ViewModelBase
     {
-        // Add Customer Fields
+        private static readonly Regex PhoneRegex = new Regex(@"^0\d{9,10}$");
+
         public string NewMaKH { get; set; }
         public string NewTenKH { get; set; }
         public string NewSDT { get; set; }
 
         private string _addStatusMessage;
-        public string AddStatusMessage
-        {
-            get { return _addStatusMessage; }
-            set { _addStatusMessage = value; OnPropertyChanged(); }
-        }
+        public string AddStatusMessage { get => _addStatusMessage; set { _addStatusMessage = value; OnPropertyChanged(); } }
+        private string _addStatusColor = "#10B981";
+        public string AddStatusColor { get => _addStatusColor; set { _addStatusColor = value; OnPropertyChanged(); } }
 
-        private string _addStatusColor = "Green";
-        public string AddStatusColor
-        {
-            get { return _addStatusColor; }
-            set { _addStatusColor = value; OnPropertyChanged(); }
-        }
-
-        // Search History Fields
         public string SearchSDT { get; set; }
-
         private DataView _lichSuMuaHang;
-        public DataView LichSuMuaHang
-        {
-            get { return _lichSuMuaHang; }
-            set { _lichSuMuaHang = value; OnPropertyChanged(); }
-        }
-
+        public DataView LichSuMuaHang { get => _lichSuMuaHang; set { _lichSuMuaHang = value; OnPropertyChanged(); } }
         private string _searchStatusMessage;
-        public string SearchStatusMessage
-        {
-            get { return _searchStatusMessage; }
-            set { _searchStatusMessage = value; OnPropertyChanged(); }
-        }
+        public string SearchStatusMessage { get => _searchStatusMessage; set { _searchStatusMessage = value; OnPropertyChanged(); } }
+        private string _searchStatusColor = "#10B981";
+        public string SearchStatusColor { get => _searchStatusColor; set { _searchStatusColor = value; OnPropertyChanged(); } }
 
-        private string _searchStatusColor = "Green";
-        public string SearchStatusColor
-        {
-            get { return _searchStatusColor; }
-            set { _searchStatusColor = value; OnPropertyChanged(); }
-        }
-
-        // Commands
         public ICommand ThemKhachHangCommand { get; }
         public ICommand TimKiemLichSuCommand { get; }
 
@@ -64,106 +40,104 @@ namespace QLBANBANHMI.ViewModel
 
         private void ThucThiThemKhachHang(object obj)
         {
-            AddStatusMessage = "";
-            if (string.IsNullOrWhiteSpace(NewMaKH) || string.IsNullOrWhiteSpace(NewTenKH) || string.IsNullOrWhiteSpace(NewSDT))
+            string ma = (NewMaKH ?? "").Trim().ToUpper();
+            string ten = (NewTenKH ?? "").Trim();
+            string sdt = (NewSDT ?? "").Trim();
+
+            if (string.IsNullOrEmpty(ma) || string.IsNullOrEmpty(ten) || string.IsNullOrEmpty(sdt))
             {
-                AddStatusColor = "Red";
-                AddStatusMessage = "❌ Lỗi: Vui lòng nhập đầy đủ thông tin!";
+                AddStatusColor = "#F43F5E";
+                AddStatusMessage = "Vui lòng nhập đầy đủ Mã KH, Tên KH và Số điện thoại!";
+                return;
+            }
+            if (ma.Length > 10 || ten.Length > 100)
+            {
+                AddStatusColor = "#F43F5E";
+                AddStatusMessage = "Mã KH tối đa 10 ký tự và Tên KH tối đa 100 ký tự!";
+                return;
+            }
+            if (!PhoneRegex.IsMatch(sdt))
+            {
+                AddStatusColor = "#F43F5E";
+                AddStatusMessage = "Số điện thoại không hợp lệ (bắt đầu bằng 0, gồm 10–11 chữ số)!";
                 return;
             }
 
-            using (SqlConnection conn = new SqlConnection(AppConfig.ConnectionString))
+            using (var conn = new SqlConnection(AppConfig.ConnectionString))
+            using (var cmd = new SqlCommand("Sp_ThemKhachHangMoi", conn))
             {
-                using (SqlCommand cmd = new SqlCommand("Sp_ThemKhachHangMoi", conn))
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@MaKH", ma);
+                cmd.Parameters.AddWithValue("@TenKH", ten);
+                cmd.Parameters.AddWithValue("@SDT", sdt);
+
+                try
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@MaKH", NewMaKH);
-                    cmd.Parameters.AddWithValue("@TenKH", NewTenKH);
-                    cmd.Parameters.AddWithValue("@SDT", NewSDT);
+                    conn.Open();
+                    string sqlMessage = "";
+                    conn.InfoMessage += (_, e) => sqlMessage += e.Message + "\n";
+                    cmd.ExecuteNonQuery();
 
-                    try
+                    if (sqlMessage.Contains("thành công"))
                     {
-                        conn.Open();
-                        // Notice: PRINT statements in SQL Server raise InfoMessage events in ADO.NET
-                        // So we hook into it to get the response message.
-                        string sqlMessage = "";
-                        conn.InfoMessage += delegate (object sender, SqlInfoMessageEventArgs e)
-                        {
-                            sqlMessage += e.Message + "\n";
-                        };
-
-                        cmd.ExecuteNonQuery();
-
-                        if (sqlMessage.Contains("thành công"))
-                        {
-                            AddStatusColor = "Green";
-                            AddStatusMessage = "✅ " + sqlMessage.Trim();
-                            
-                            // Clear fields
-                            NewMaKH = "";
-                            NewTenKH = "";
-                            NewSDT = "";
-                            OnPropertyChanged(nameof(NewMaKH));
-                            OnPropertyChanged(nameof(NewTenKH));
-                            OnPropertyChanged(nameof(NewSDT));
-                        }
-                        else
-                        {
-                            AddStatusColor = "Red";
-                            AddStatusMessage = "❌ " + sqlMessage.Trim();
-                        }
+                        AddStatusColor = "#10B981";
+                        AddStatusMessage = sqlMessage.Trim();
+                        NewMaKH = NewTenKH = NewSDT = "";
+                        OnPropertyChanged(nameof(NewMaKH));
+                        OnPropertyChanged(nameof(NewTenKH));
+                        OnPropertyChanged(nameof(NewSDT));
                     }
-                    catch (Exception ex)
+                    else
                     {
-                        AddStatusColor = "Red";
-                        AddStatusMessage = "❌ Lỗi hệ thống: " + ex.Message;
+                        AddStatusColor = "#F43F5E";
+                        AddStatusMessage = string.IsNullOrWhiteSpace(sqlMessage) ? "Không thể thêm khách hàng (có thể trùng mã hoặc SĐT)." : sqlMessage.Trim();
                     }
+                }
+                catch (Exception ex)
+                {
+                    AddStatusColor = "#F43F5E";
+                    AddStatusMessage = "Lỗi hệ thống: " + ex.Message;
                 }
             }
         }
 
         private void ThucThiTimKiem(object obj)
         {
-            SearchStatusMessage = "";
             LichSuMuaHang = null;
-            
-            if (string.IsNullOrWhiteSpace(SearchSDT))
+            string sdt = (SearchSDT ?? "").Trim();
+            if (!PhoneRegex.IsMatch(sdt))
             {
-                SearchStatusColor = "Red";
-                SearchStatusMessage = "❌ Vui lòng nhập Số điện thoại!";
+                SearchStatusColor = "#F43F5E";
+                SearchStatusMessage = "Vui lòng nhập SĐT hợp lệ (10–11 chữ số, bắt đầu bằng 0)!";
                 return;
             }
 
-            using (SqlConnection conn = new SqlConnection(AppConfig.ConnectionString))
+            using (var conn = new SqlConnection(AppConfig.ConnectionString))
+            using (var cmd = new SqlCommand("SELECT * FROM dbo.Fn_LayLichSuMuaHangKH(@SDT) ORDER BY NgayLap DESC", conn))
             {
-                string query = $"SELECT * FROM dbo.Fn_LayLichSuMuaHangKH(@SDT) ORDER BY NgayLap DESC";
-                using (SqlCommand cmd = new SqlCommand(query, conn))
+                cmd.Parameters.AddWithValue("@SDT", sdt);
+                try
                 {
-                    cmd.Parameters.AddWithValue("@SDT", SearchSDT);
-                    try
-                    {
-                        SqlDataAdapter da = new SqlDataAdapter(cmd);
-                        DataTable dt = new DataTable();
-                        da.Fill(dt);
+                    var da = new SqlDataAdapter(cmd);
+                    var dt = new DataTable();
+                    da.Fill(dt);
+                    LichSuMuaHang = dt.DefaultView;
 
-                        LichSuMuaHang = dt.DefaultView;
-
-                        if (dt.Rows.Count == 0)
-                        {
-                            SearchStatusColor = "Orange";
-                            SearchStatusMessage = "⚠️ Không tìm thấy lịch sử mua hàng cho SĐT này.";
-                        }
-                        else
-                        {
-                            SearchStatusColor = "Green";
-                            SearchStatusMessage = $"✅ Đã tải dữ liệu thành công ({dt.Rows.Count} đơn hàng).";
-                        }
-                    }
-                    catch (Exception ex)
+                    if (dt.Rows.Count == 0)
                     {
-                        SearchStatusColor = "Red";
-                        SearchStatusMessage = "❌ Lỗi: " + ex.Message;
+                        SearchStatusColor = "#F59E0B";
+                        SearchStatusMessage = "Không tìm thấy lịch sử mua hàng cho SĐT này.";
                     }
+                    else
+                    {
+                        SearchStatusColor = "#10B981";
+                        SearchStatusMessage = $"Đã tải {dt.Rows.Count} đơn hàng.";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    SearchStatusColor = "#F43F5E";
+                    SearchStatusMessage = "Lỗi: " + ex.Message;
                 }
             }
         }
